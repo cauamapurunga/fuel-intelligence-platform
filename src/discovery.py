@@ -46,22 +46,21 @@ class ANPDiscovery:
         if section is None:
             raise ValueError("Seção de combustíveis não encontrada.")
 
-        files = []
+        files = {}
 
         for element in section.find_all_next(["a", "h2", "h3"]):
 
             if element.name in ["h2", "h3"]:
                 break
 
-            text = element.get_text(" ", strip=True).lower()
-            parts = text.split()
+            parts = element.get_text(" ", strip=True).lower().split()
 
             if len(parts) != 3:
                 continue
 
-            month_name, _, year = parts
+            month_name, separator, year = parts
 
-            if month_name not in self.MONTHS:
+            if month_name not in self.MONTHS or separator != "de":
                 continue
 
             if not year.isdigit() or not element.get("href"):
@@ -70,24 +69,32 @@ class ANPDiscovery:
             month = self.MONTHS[month_name]
             year = int(year)
 
-            files.append({
+            url = urljoin(response.url, element["href"])
+
+            key = (year, month)
+
+            if key in files and files[key]["url"] != url:
+                raise ValueError(
+                    f"Mais de um arquivo para {year}-{month:02d}."
+                )
+
+            files[key] = {
                 "year": year,
                 "month": month,
-                "url": urljoin(response.url, element["href"]),
+                "url": url,
                 "raw_path": (
                     f"data/raw/{year}/"
                     f"{month:02d}-gasolina-etanol.csv"
                 )
-            })
+            }
 
         if not files:
             raise ValueError("Nenhum arquivo encontrado na ANP.")
 
-        return sorted(
-            files,
-            key=lambda file: (file["year"], file["month"]),
-            reverse=True
-        )
+        return [
+            files[key]
+            for key in sorted(files, reverse=True)
+        ]
 
     def latest(self):
         return self.discover()[0]
@@ -101,4 +108,24 @@ class ANPDiscovery:
 
         raise ValueError(
             f"Arquivo não encontrado para {year}-{month:02d}."
+        )
+
+    def between(self, start_year: int, end_year: int):
+
+        if not 1 <= start_year <= end_year:
+            raise ValueError("Intervalo de anos inválido.")
+
+        files = [
+            file for file in self.discover()
+            if start_year <= file["year"] <= end_year
+        ]
+
+        if not files:
+            raise ValueError(
+                "Nenhum arquivo mensal encontrado no intervalo."
+            )
+
+        return sorted(
+            files,
+            key=lambda file: (file["year"], file["month"])
         )
