@@ -17,7 +17,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pre-commit"]
+dashboard = ["streamlit", "plotly"]
 
 [project.scripts]
 fuel-pipeline = "main:main"
