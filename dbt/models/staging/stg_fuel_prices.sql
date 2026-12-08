@@ -1,0 +1,19 @@
+SELECT
+    region,
+    state,
+    city,
+    station_name,
+    cnpj,
+    street,
+    street_number,
+    address_complement,
+    neighborhood,
+    zip_code,
+    fuel_type,
+    collection_date,
+    sale_price,
+    purchase_price,
+    unit,
+    brand,
+    source_month
+FROM {{ source('anp', 'fuel_prices') }}

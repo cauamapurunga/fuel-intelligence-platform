@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: dim_fuel
+    columns:
+      - name: fuel_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    columns:
+      - name: date_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_station
+    columns:
+      - name: station_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: cnpj
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_fuel_prices
+    columns:
+      - name: station_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_station')
+                field: station_id
+
+      - name: location_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_id
+
+      - name: fuel_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_fuel')
+                field: fuel_id
+
+      - name: date_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_id
+
+      - name: sale_price
+        data_tests:
+          - not_null
+
+      - name: source_month
+        data_tests:
+          - not_null

@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: anp
+    schema: staging
+
+    tables:
+      - name: fuel_prices
+        description: "Dados de preços de combustíveis coletados pela ANP."
