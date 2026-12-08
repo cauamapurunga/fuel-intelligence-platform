@@ -1,0 +1,11 @@
+name: fuel_intelligence
+version: "1.0.0"
+config-version: 2
+
+profile: fuel_intelligence
+
+model-paths: ["models"]
+
+models:
+  fuel_intelligence:
+    +materialized: view

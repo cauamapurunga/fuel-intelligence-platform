@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fuel-intelligence-platform"
+version = "0.1.0"
+description = "Automated data pipeline for Brazilian fuel prices"
+requires-python = ">=3.11"
+
+dependencies = [
+    "requests",
+    "pandas",
+    "psycopg[binary]",
+    "python-dotenv",
+    "beautifulsoup4"
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+fuel-pipeline = "main:main"
+
+[tool.setuptools]
+packages = ["src"]
+py-modules = ["main"]

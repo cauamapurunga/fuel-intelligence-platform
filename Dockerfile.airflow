@@ -1,0 +1,20 @@
+FROM apache/airflow:3.4.0-python3.11
+
+USER root
+
+RUN mkdir -p /opt/fuel && chown airflow:0 /opt/fuel
+
+USER airflow
+
+WORKDIR /opt/fuel
+
+COPY --chown=airflow:0 pyproject.toml main.py ./
+
+COPY --chown=airflow:0 src/ ./src/
+
+RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" .
+
+RUN python -m venv /opt/fuel/dbt-venv \
+    && /opt/fuel/dbt-venv/bin/pip install --no-cache-dir \
+    dbt-core==1.12.8 \
+    dbt-postgres==1.11.0
