@@ -14,10 +14,6 @@
 </p>
 
 <p align="center">
-  <img src="https://github.com/cauamapurunga/fuel-intelligence-platform/actions/workflows/ci.yml/badge.svg" alt="Continuous Integration">
-</p>
-
-<p align="center">
   <img src="docs/dashboard.png" width="100%" alt="Dashboard de preços de combustíveis">
 </p>
 
