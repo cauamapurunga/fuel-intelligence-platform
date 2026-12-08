@@ -1,4 +1,12 @@
-{{ config(materialized='table') }}
+{{ config(
+    materialized='table',
+    indexes=[
+        {'columns': ['date_id'], 'type': 'btree'},
+        {'columns': ['fuel_id', 'date_id'], 'type': 'btree'},
+        {'columns': ['location_id', 'date_id'], 'type': 'btree'},
+        {'columns': ['station_id', 'date_id'], 'type': 'btree'}
+    ]
+) }}
 
 SELECT
     s.station_id,
