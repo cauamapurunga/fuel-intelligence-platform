@@ -20,7 +20,7 @@ with DAG(
         "retries": 2,
         "retry_delay": timedelta(minutes=5)
     },
-    tags=["anp", "etl", "fuel"]
+    tags=["anp", "etl", "fuel", "dbt"]
 ) as dag:
 
     run_pipeline = BashOperator(
@@ -29,3 +29,12 @@ with DAG(
         cwd="/opt/fuel",
         do_xcom_push=False
     )
+
+    run_dbt = BashOperator(
+        task_id="run_dbt",
+        bash_command="/opt/fuel/dbt-venv/bin/dbt build --profiles-dir .",
+        cwd="/opt/fuel/dbt",
+        do_xcom_push=False
+    )
+
+    run_pipeline >> run_dbt
