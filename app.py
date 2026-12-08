@@ -11,7 +11,7 @@ load_dotenv(Path(__file__).resolve().parent / '.env')
 st.set_page_config(page_title='Fuel Intelligence Platform', layout='wide')
 
 FREQUENCIES = {'Dia': 'D', 'Semana': 'W-SUN', 'Mês': 'M'}
-COLORS = {'GASOLINA': '#2563EB', 'GASOLINA ADITIVADA': '#B45309', 'ETANOL': '#087F5B'}
+COLORS = {"GASOLINA": "#F5B942", "GASOLINA ADITIVADA": "#EF4444", "ETANOL": "#38BDF8"}
 OTHER_COLORS = ['#9333EA', '#BE185D', '#0E7490', '#64748B']
 UF_NAMES = dict(zip(
     'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(),
@@ -33,16 +33,31 @@ GROUP BY d.fuel_type, f.unit
 ORDER BY d.fuel_type, f.unit
 '''
 
-st.markdown('''
+st.html('''
 <style>
-.block-container {max-width: 1400px; padding-top: 3rem; padding-bottom: 2rem;}
+[data-testid="stMainBlockContainer"] {
+    max-width: 1500px;
+    padding-top: 3rem !important;
+    padding-bottom: 1rem !important;
+}
+[data-testid="stSidebarUserContent"] {
+    padding-top: 0.25rem !important;
+    padding-bottom: 0.75rem !important;
+}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {
+    gap: 0.55rem;
+}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+    gap: 0.5rem;
+}
 h1, h2, h3 {letter-spacing: -0.025em;}
-h1 {font-size: 2rem !important;}
-h2 {font-size: 1.35rem !important; margin-top: 1rem;}
-[data-testid="stMetricValue"] {font-variant-numeric: tabular-nums; font-size: 1.85rem;}
+h1 {font-size: 1.9rem !important; padding: 0.15rem 0 !important;}
+h2 {font-size: 1.25rem !important; margin: 0 !important; padding: 0.2rem 0 !important;}
+h3 {font-size: 1.1rem !important; padding: 0.2rem 0 !important;}
+[data-testid="stMetricValue"] {font-variant-numeric: tabular-nums; font-size: 1.75rem;}
 [data-testid="stMetricLabel"] {font-size: .9rem;}
 </style>
-''', unsafe_allow_html=True)
+''')
 
 
 @st.cache_data(ttl=300, max_entries=48, show_spinner=False)
@@ -81,22 +96,34 @@ def trend_figure(temporal, fuels, frequency, start, end, show_values=False):
         if values.average.notna().sum() == 0:
             continue
         color = COLORS.get(fuel, OTHER_COLORS[i % len(OTHER_COLORS)])
-        labels = [f'R$ {v:.2f}'.replace('.', ',') if pd.notna(v) else ''
-                  for v in values.average]
+        # Limit visible labels, not the underlying observations.
+        valid_positions = [i for i, v in enumerate(values.average) if pd.notna(v)]
+        max_labels = 12
+        if len(valid_positions) > max_labels:
+            label_positions = {
+                valid_positions[round(i * (len(valid_positions) - 1) / (max_labels - 1))]
+                for i in range(max_labels)
+            }
+        else:
+            label_positions = set(valid_positions)
+        labels = [
+            f'R$ {v:.2f}'.replace('.', ',') if i in label_positions else ''
+            for i, v in enumerate(values.average)
+        ]
         fig.add_trace(go.Scatter(
             x=periods, y=values.average, name=fuel_label(fuel),
             mode='lines+markers+text' if show_values else 'lines+markers', connectgaps=False,
             text=labels if show_values else None,
             textposition='bottom center' if fuel == 'GASOLINA' else 'top center',
-            textfont=dict(size=11), cliponaxis=False,
+            textfont=dict(size=10, color=color), cliponaxis=False,
             line=dict(color=color, width=2.6), marker=dict(size=5, color=color),
             customdata=values[['observations']].to_numpy(),
             hovertemplate='R$ %{y:.2f}<br>%{customdata[0]:,.0f} registros de preços<extra>%{fullData.name}</extra>',
         ))
     fig.update_layout(
-        height=420, margin=dict(l=72, r=32, t=65, b=62),
+        height=320, margin=dict(l=65, r=30, t=34, b=40),
         hovermode='x unified', separators=',.',
-        legend=dict(orientation='h', x=0, y=1.08, xanchor='left', yanchor='bottom', title=None),
+        legend=dict(orientation='h', x=0, y=1.04, xanchor='left', yanchor='bottom', title=None),
     )
     fig.update_xaxes(title=None, tickformat='%m/%Y' if frequency == 'M' else '%d/%m',
                      hoverformat='%d/%m/%Y', automargin=True, showgrid=False)
@@ -226,7 +253,6 @@ with st.sidebar:
     st.caption('Explorador de preços · ANP')
     if st.button('Atualizar dados', width='stretch'):
         query.clear()
-    st.divider()
 
 try:
     catalog = query(CATALOG_SQL)
@@ -326,15 +352,24 @@ try:
                                  [metrics_row.records, metrics_row.stations, metrics_row.cities, metrics_row.states]):
         col.metric(label, number(int(value)))
 
-    st.header('Evolução dos preços')
-    frequency_label = st.radio('Agrupar por', list(FREQUENCIES), index=2 if (end-start).days > 180 else 1,
-                               horizontal=True)
+    heading_col, frequency_col, labels_col = st.columns([2.1, 2, 1.8], vertical_alignment='center')
+    with heading_col:
+        st.header('Evolução dos preços')
+    with frequency_col:
+        frequency_label = st.radio(
+            'Agrupar por', list(FREQUENCIES),
+            index=2 if (end-start).days > 180 else 1,
+            horizontal=True, label_visibility='collapsed'
+        )
     frequency = FREQUENCIES[frequency_label]
     period_count = len(pd.period_range(start, end, freq=frequency))
-    show_values = st.checkbox('Mostrar valores no gráfico', value=period_count <= 18,
-                              key=f'labels_{frequency}_{start}_{end}')
-    if show_values and period_count > 35:
-        st.caption('Muitos rótulos podem se sobrepor. Use a visão mensal ou um período menor.')
+    with labels_col:
+        show_values = st.checkbox(
+            'Mostrar valores no gráfico',
+            value=period_count <= 18,
+            key=f'labels_{frequency}_{start}_{end}',
+            help='Exibe até 12 valores por combustível. Todos os pontos continuam disponíveis ao passar o mouse.'
+        )
     bucket = DATE_TRUNC[frequency]
     temporal = query_scope(f'''d.fuel_type, DATE_TRUNC('{bucket}', t.date_day)::date AS period,
         AVG(f.sale_price)::double precision AS average, COUNT(*) AS observations''', local,

@@ -1,13 +1,14 @@
 [theme]
-base = "light"
-primaryColor = "#176C59"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F2F5F3"
-textColor = "#182B2A"
+base = "dark"
+primaryColor = "#F5B942"
+backgroundColor = "#101114"
+secondaryBackgroundColor = "#1B1D22"
+textColor = "#F5F5F5"
 font = "sans serif"
+paddingTop = "0"
+paddingBottom = "1rem"
 
-[browser]
-gatherUsageStats = false
-
-[server]
-address = "127.0.0.1"
+[theme.sidebar]
+primaryColor = "#946000"
+paddingTop = "0"
+paddingBottom = "0.75rem"
