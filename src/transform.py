@@ -1,3 +1,4 @@
+import logging
 import pandas as pd
 
 class ANPTransformer:
@@ -60,6 +61,21 @@ class ANPTransformer:
                 errors="raise"
             ).astype("Float64")
 
+    def remove_duplicates(self):
+        before = len(self.df)
+
+        self.df = self.df.drop_duplicates(
+            keep="first"
+        ).reset_index(drop=True)
+
+        removed = before - len(self.df)
+
+        if removed > 0:
+            logging.warning(
+                "Registros duplicados removidos: %s",
+                removed
+            )
+
     def validate_data(self):
 
         required_columns = [
@@ -90,6 +106,7 @@ class ANPTransformer:
         self.normalize_identifiers()
         self.convert_dates()
         self.convert_prices()
+        self.remove_duplicates()
         self.validate_data()
 
         return self.df

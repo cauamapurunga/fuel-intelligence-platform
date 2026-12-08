@@ -64,5 +64,7 @@ def test_duplicate_records(raw_data):
         ignore_index=True
     )
 
-    with pytest.raises(ValueError, match="Registros duplicados"):
-        ANPTransformer(duplicated).transform()
+    result = ANPTransformer(duplicated).transform()
+
+    assert len(result) == 1
+    assert not result.duplicated().any()
