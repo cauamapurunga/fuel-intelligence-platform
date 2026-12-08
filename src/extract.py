@@ -17,4 +17,4 @@ class ANPExtractor:
 
     def read(self):
         df = pd.read_csv(self.raw_path, sep=";", encoding="utf-8", dtype="string")
-        return df 
+        return df
